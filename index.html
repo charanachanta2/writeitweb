@@ -148,10 +148,8 @@ footer a{color:var(--fg)}
       </div>
       <label for="m">Message</label>
       <textarea id="m" name="message" required placeholder="What happened? Steps to reproduce help a lot."></textarea>
-      <label>Show us (optional)</label>
-      <div id="drop" tabindex="0" role="button" aria-label="Add screenshots"><b>📎 Drop, paste or choose screenshots</b><span>PNG or JPG, up to 3 images, 5 MB each</span><input type="file" id="fi" accept="image/*" multiple hidden></div>
-      <div id="thumbs"></div>
-      <label for="lk">Or a link to a screenshot / video</label><input id="lk" name="link" type="url" placeholder="https://…">
+      <label for="lk">Link to a screenshot or video (optional)</label><input id="lk" name="link" type="url" placeholder="https://…">
+      <p class="note" style="margin:6px 0 14px">Tip: upload your screenshot or screen recording to Google Drive, Imgur or any image site, make sure anyone with the link can view it, then paste the link here.</p>
       <input class="hp" type="checkbox" name="botcheck" id="bc" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button class="btn main" id="send" type="submit">Send message →</button>
       <div id="status" role="status" aria-live="polite"></div>
@@ -212,7 +210,7 @@ $('f').addEventListener('submit',async ev=>{
  if(d.botcheck){return}
  btn.disabled=true;msg('Sending…');
  try{
-  await mail(`[${APP.name}] ${d.type} from ${d.name}`,{name:d.name,email:d.email,type:d.type,windows:d.windows,app:APP.name,message:d.message,screenshot_link:d.link,screenshots_attached:shots.length},shots);
+  await mail(`[${APP.name}] ${d.type} from ${d.name}`,{name:d.name,email:d.email,type:d.type,windows:d.windows,app:APP.name,message:d.message,screenshot_link:d.link},[]);
   msg('Thanks! Your message is on its way. I’ll reply by email soon.','ok');ev.target.reset();clearShots()
  }catch(e){msg('Could not send: '+(e.message||e)+'. Please email charanachanta2@gmail.com directly.','err')}
  btn.disabled=false});
@@ -230,15 +228,7 @@ $('rf').addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.
  catch(e){rmsg('Could not send: '+(e.message||e)+'. Please email charanachanta2@gmail.com.','err')}b.disabled=false});
 /* screenshots */
 let shots=[];
-function drawShots(){const t=$('thumbs');t.innerHTML='';shots.forEach((f,i)=>{const w=document.createElement('div');w.className='th';const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt=f.name;const x=document.createElement('button');x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove '+f.name);x.onclick=()=>{shots.splice(i,1);drawShots()};w.append(im,x);t.append(w)})}
-function clearShots(){shots=[];drawShots()}
-function addShots(list){for(const f of list){if(!/^image\//.test(f.type))continue;if(shots.length>=3){msg('Up to 3 screenshots please.','err');break}if(f.size>5*1024*1024){msg(f.name+' is over 5 MB.','err');continue}shots.push(f)}drawShots()}
-const dz=$('drop'),fi=$('fi');dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
-fi.onchange=()=>{addShots(fi.files);fi.value=''};
-['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('on')}));
-['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('on')}));
-dz.addEventListener('drop',e=>addShots(e.dataTransfer.files));
-addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length)addShots(fs)});
+function clearShots(){shots=[]}
 /* interactive dots */
 const cv=$('dots'),ctx=cv.getContext('2d'),GAP=30,R=140;
 let W,H,dots=[],mx=-999,my=-999,waves=[],dpr=Math.min(devicePixelRatio||1,2);
